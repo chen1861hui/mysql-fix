@@ -53,11 +53,14 @@ function Invoke-Sql([string]$sql) {
 }
 
 function Test-MysqlUp {
+    # PowerShell 5.1 turns a native program's stderr into a fatal error under 'Stop'.
+    $ErrorActionPreference = 'Continue'
     & (Join-Path $bin 'mysqladmin.exe') -u root --connect-timeout=3 ping 2>$null | Out-Null
     return ($LASTEXITCODE -eq 0)
 }
 
 function Stop-Mysql {
+    $ErrorActionPreference = 'Continue'
     & (Join-Path $bin 'mysqladmin.exe') -u root --connect-timeout=3 shutdown 2>$null | Out-Null
     for ($i = 0; $i -lt 120 -and (Get-Process mysqld -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
     if (Get-Process mysqld -ErrorAction SilentlyContinue) { throw "mysqld did not stop within 2 minutes" }
